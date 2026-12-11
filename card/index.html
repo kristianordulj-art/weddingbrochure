@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kristian Ordulj · Card</title>
+<meta name="claude:search" content="Digital business card for Kristian Ordulj, a singer and acoustic guitarist who plays weddings in Split and along the Croatian coast. Shows phone, email, Instagram, a free brochure download and a link to the full wedding music website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: a single centred card on ivory paper, gold accent, Cormorant name over Montserrat labels. */
+:root{--ivory:#F7F3EC;--paper:#EFE7D9;--ink:#1C1A17;--muted:#6E665B;--gold:#A8864B;--line:#D8CBB3;--display:'Cormorant Garamond',Georgia,serif;--body:'Montserrat',Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-weight:300;line-height:1.6;min-height:100vh;display:flex;justify-content:center;padding:28px 16px}
+.card{width:100%;max-width:420px;background:var(--ivory);border:1px solid var(--line);text-align:center;padding-bottom:28px}
+.card img{display:block;width:100%;height:auto}
+.name{font-family:var(--display);font-size:44px;line-height:1.05;margin:26px 20px 0;font-weight:400}
+.role{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin:12px 20px 0;font-weight:500}
+.place{font-size:13px;color:var(--muted);margin:8px 20px 0}
+.list{display:grid;gap:10px;margin:28px 24px 0}
+.btn{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--ink);padding:14px 16px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:500;background:transparent;font-family:var(--body);cursor:pointer;width:100%}
+.btn.solid{background:var(--ink);color:var(--ivory)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.sub{font-size:13px;color:var(--muted);margin-top:4px;letter-spacing:.04em;text-transform:none;font-weight:300}
+.note{font-size:12px;color:var(--muted);margin:10px 24px 0;min-height:1em}
+.contact-line{font-family:var(--display);font-size:20px;margin:24px 20px 0}
+</style>
+</head>
+<body>
+<main class="card">
+  <img src="../img/hero.jpg" alt="Kristian Ordulj seated with an acoustic guitar in a black suit">
+  <h1 class="name">Kristian Ordulj</h1>
+  <p class="role">Singer &amp; Acoustic Guitarist</p>
+  <p class="place">Split, Croatia · Weddings across the coast and islands</p>
+
+  <div class="list">
+    <a class="btn solid" href="tel:+385955026050">Call +385 95 502 6050</a>
+    <a class="btn" href="mailto:kristianordulj@gmail.com">Email kristianordulj@gmail.com</a>
+    <a class="btn" href="https://www.instagram.com/kristian_ordulj" target="_blank" rel="noopener">Instagram @kristian_ordulj</a>
+    <button class="btn" id="brochureBtn" type="button" hidden>Download brochure (PDF)</button>
+    <a class="btn" href="../index.html">Full wedding website</a>
+  </div>
+  <p class="note" id="dlNote" hidden></p>
+
+  <p class="contact-line">kristianordulj@gmail.com</p>
+</main>
+
+<script>
+(function () {
+  var btn = document.getElementById('brochureBtn');
+  var note = document.getElementById('dlNote');
+  var c = window.claude;
+  if (!c || typeof c.use !== 'function') {
+    var a = document.createElement('a');
+    a.href = '../brochure.pdf'; a.setAttribute('download', 'Kristian-Ordulj-Brosura.pdf');
+    a.className = btn.className; a.textContent = btn.textContent;
+    btn.parentNode.replaceChild(a, btn);
+    return;
+  }
+  c.use('downloads').then(function (dl) {
+    if (!dl) return;
+    btn.hidden = false;
+    btn.addEventListener('click', function () {
+      note.hidden = true;
+      fetch('../brochure.pdf')
+        .then(function (r) { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); })
+        .then(function (buf) { return dl.save({ filename: 'Kristian-Ordulj-Brosura.pdf', data: buf }); })
+        .then(function () { note.textContent = 'Brochure saved.'; note.hidden = false; })
+        .catch(function (err) {
+          if (err && err.code === 'declined') return;
+          note.textContent = 'The brochure could not be saved right now. Please try again.';
+          note.hidden = false;
+        });
+    });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
